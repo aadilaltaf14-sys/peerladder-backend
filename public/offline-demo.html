@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PeerLadder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f2f2f7;--bg2:#e9e9f0;--card:rgba(255,255,255,.72);--cardsolid:#fff;--ink:#1c1c1e;--mut:#6e6e73;--navy:#1d1d1f;
+ --teal:#0a84ff;--teal2:#0066cc;--gold:#ff9f0a;--red:#ff3b30;--line:rgba(60,60,67,.14);--ok:#34c759;
+ --ring:0 0 0 4px rgba(10,132,255,.22);--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -8px rgba(0,0,0,.10);--shadow-lg:0 20px 50px -12px rgba(0,0,0,.25);
+ --blur:saturate(180%) blur(20px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--bg2:#0b0b0d;--card:rgba(28,28,30,.72);--cardsolid:#1c1c1e;--ink:#f5f5f7;--mut:#98989d;--navy:#f5f5f7;--line:rgba(255,255,255,.12);
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.6);--shadow-lg:0 20px 50px -12px rgba(0,0,0,.7)}}
+:root[data-theme=dark]{--bg:#000;--bg2:#0b0b0d;--card:rgba(28,28,30,.72);--cardsolid:#1c1c1e;--ink:#f5f5f7;--mut:#98989d;--navy:#f5f5f7;--line:rgba(255,255,255,.12);
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.6);--shadow-lg:0 20px 50px -12px rgba(0,0,0,.7)}
+*{box-sizing:border-box}html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;min-height:100vh;background:
+ radial-gradient(900px 500px at 15% -10%,rgba(10,132,255,.14),transparent 60%),
+ radial-gradient(700px 420px at 100% 0%,rgba(255,159,10,.10),transparent 55%),
+ linear-gradient(180deg,var(--bg),var(--bg2));
+ color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3{font-family:Lora,Georgia,serif;color:var(--navy);margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:26px}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1040px;margin:0 auto;padding:18px}
+header{background:var(--card);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:11px 18px}
+.logo{font:800 21px/1 Lora,Georgia,serif;letter-spacing:-.02em}.logo b{color:var(--teal)}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;background:rgba(127,127,127,.12);padding:3px;border-radius:12px}
+nav button{background:none;border:0;color:var(--mut);padding:7px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;font-size:14px;font-weight:600;transition:all .18s cubic-bezier(.4,0,.2,1)}
+nav button.on{background:var(--cardsolid);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+nav button:not(.on):hover{color:var(--ink)}
+.who{font-size:13px;color:var(--mut);font-weight:500}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:980px;padding:9px 18px;cursor:pointer;font-weight:600;font-size:14.5px;transition:transform .15s cubic-bezier(.4,0,.2,1),filter .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.96)}
+.btn.gold{background:var(--gold);color:#2a1800}.btn.ghost{background:rgba(127,127,127,.14);color:var(--ink);box-shadow:none}.btn.ghost:hover{background:rgba(127,127,127,.22)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:5px 12px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;box-shadow:var(--ring)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--card);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.4,0,.2,1),box-shadow .25s}
+.card:hover{box-shadow:var(--shadow-lg)}
+.stat{font:800 36px/1.1 Lora,Georgia,serif;color:var(--teal);letter-spacing:-.02em}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(127,127,127,.16);margin-right:4px;letter-spacing:.01em}
+.pill.g{background:rgba(255,159,10,.18);color:#a85f00}.pill.t{background:rgba(10,132,255,.15);color:var(--teal2)}.pill.r{background:rgba(255,59,48,.15);color:#c4281c}.pill.o{background:rgba(52,199,89,.16);color:#1f7a3a}
+:root[data-theme=dark] .pill.g{color:#ffbb55}:root[data-theme=dark] .pill.t{color:#6cb3ff}:root[data-theme=dark] .pill.r{color:#ff7a70}:root[data-theme=dark] .pill.o{color:#6fe097}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut);font-size:14px}
+input,select,textarea{background:rgba(127,127,127,.08);border:1px solid var(--line);border-radius:11px;padding:9px 12px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);background:var(--cardsolid)}
+.filters{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.filters>*{flex:1 1 150px;width:auto}
+.empty{text-align:center;padding:44px 16px;color:var(--mut);border:1.5px dashed var(--line);border-radius:18px}
+.hero{background:linear-gradient(135deg,#1d1d1f,#000);color:#fff;border-radius:24px;padding:36px 32px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(500px 300px at 90% -20%,rgba(10,132,255,.5),transparent 60%)}
+.hero>*{position:relative}.hero h1{color:#fff;font-size:clamp(28px,6vw,46px)}.hero p{color:#c7c7cc;max-width:560px}
+.chain{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:14px 0}.chain span{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);padding:5px 14px;border-radius:99px;font-size:13px;font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.44);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{background:var(--cardsolid);border-radius:22px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
+.modal label{display:block;margin:10px 0 4px;font-weight:600;font-size:13px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(28,28,30,.92);backdrop-filter:blur(14px);color:#fff;padding:11px 20px;border-radius:14px;z-index:30;display:none;font-weight:600;font-size:14px;box-shadow:var(--shadow-lg)}
+.ans{border-left:3px solid var(--teal);padding:4px 12px;margin:8px 0;background:rgba(127,127,127,.06);border-radius:0 10px 10px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+@media(prefers-reduced-motion:no-preference){.modal{animation:up .22s cubic-bezier(.16,1,.3,1)}@keyframes up{from{transform:translateY(16px) scale(.98);opacity:0}}
+ .card{animation:fadein .3s ease both}@keyframes fadein{from{opacity:0;transform:translateY(4px)}}}
+::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:rgba(127,127,127,.35);border-radius:99px}
+</style></head><body>
+
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+const BR=['CSE','ECE','ME','CE','EE'];
+const SUBJ={CSE:['Data Structures','Discrete Maths','Digital Logic'],ECE:['Circuit Theory','Signals & Systems'],ME:['Thermodynamics','Engineering Mechanics'],CE:['Surveying','Fluid Mechanics'],EE:['Network Analysis','Electrical Machines']};
+const TYPES=['Notes','Cheat-sheet','PYQ','Study plan','Project report'];
+const KEY='peerladder_v1';
+const d=(n,h=18)=>{const x=new Date();x.setDate(x.getDate()+n);x.setHours(h,0,0,0);return x.toISOString()};
+function seed(){return{users:[
+{id:'u1',name:'Riya Sharma',role:'fresher',branch:'CSE',year:1,paid:true},
+{id:'u2',name:'Aman Verma',role:'fresher',branch:'ECE',year:1,paid:false},
+{id:'m1',name:'Karan Singh',role:'mentor',branch:'CSE',year:3},
+{id:'m2',name:'Sana Khan',role:'mentor',branch:'CSE',year:2},
+{id:'m3',name:'Vikram Rao',role:'mentor',branch:'ECE',year:4},
+{id:'f1',name:'Prof. Mehta',role:'faculty',branch:'CSE',year:0}],
+sessions:[
+{id:'s1',mentor:'m1',branch:'CSE',subject:'Data Structures',title:'Trees & Graphs: the 6 questions that repeat',when:d(2),hrs:2.5,cap:30,link:'https://whereby.com/peerladder-cse-ds',book:[],done:false,ratings:[]},
+{id:'s2',mentor:'m2',branch:'CSE',subject:'Discrete Maths',title:'Logic & Sets in one evening',when:d(4),hrs:2,cap:25,link:'https://whereby.com/peerladder-cse-dm',book:['u1'],done:false,ratings:[]},
+{id:'s3',mentor:'m1',branch:'CSE',subject:'Data Structures',title:'Arrays, Stacks & Queues crash session',when:d(-5),hrs:3,cap:30,link:'',book:['u1'],done:true,ratings:[{u:'u1',r:5,c:'Exactly what the paper asked.'}]},
+{id:'s4',mentor:'m3',branch:'ECE',subject:'Circuit Theory',title:'Network theorems without the pain',when:d(3),hrs:2,cap:20,link:'https://whereby.com/peerladder-ece-ct',book:[],done:false,ratings:[]},
+{id:'s5',mentor:'m2',branch:'CSE',subject:'Digital Logic',title:'K-maps and flip-flops',when:d(-12),hrs:2,cap:25,link:'',book:[],done:true,ratings:[{u:'u9',r:4,c:''}]}],
+notes:[
+{id:'n1',by:'m1',branch:'CSE',subject:'Data Structures',type:'Cheat-sheet',title:'DS one-page formulas & complexities',body:'Array access O(1). Linked list search O(n). BST avg O(log n), worst O(n). Heap insert O(log n). BFS/DFS O(V+E). Always state the recurrence before solving.',status:'approved'},
+{id:'n2',by:'m2',branch:'CSE',subject:'Discrete Maths',type:'PYQ',title:'Discrete Maths PYQs 2022–2025 with hints',body:'Unit 1 logic appears every year (10 marks). Unit 3 relations: always draw the Hasse diagram first. Unit 5 graph coloring is a 5-mark certainty.',status:'approved'},
+{id:'n3',by:'m1',branch:'CSE',subject:'Data Structures',type:'Study plan',title:'2-week DS plan before internals',body:'Day 1-3 arrays/linked lists. Day 4-6 stacks/queues. Day 7-10 trees. Day 11-13 graphs. Day 14 past papers under timing.',status:'approved'},
+{id:'n4',by:'m3',branch:'ECE',subject:'Circuit Theory',type:'Notes',title:'Thevenin & Norton in 10 steps',body:'Remove load, find Vth open-circuit, find Rth by killing sources, redraw. Norton current = Vth/Rth.',status:'approved'},
+{id:'n5',by:'m2',branch:'CSE',subject:'Digital Logic',type:'Notes',title:'K-map grouping rules',body:'Groups are powers of 2, as large as possible, wrap around edges, overlap allowed. Pending faculty review.',status:'pending'}],
+doubts:[
+{id:'d1',by:'u1',branch:'CSE',subject:'Data Structures',q:'Do we need to memorize AVL rotations or just the concept?',ans:[{by:'m1',t:'Learn all four cases with one example each. Prof sets a 5-marker on it almost every year.'}],esc:false,solved:true},
+{id:'d2',by:'u1',branch:'CSE',subject:'Discrete Maths',q:'Is the pigeonhole principle in the syllabus for this semester?',ans:[],esc:true,solved:false},
+{id:'d3',by:'u2',branch:'ECE',subject:'Circuit Theory',q:'Which reference book matches our syllabus best?',ans:[],esc:false,solved:false}]}}
+let S,me=null,tab='home',flt={q:'',sub:'',type:''};
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.users)S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=id=>S.users.find(u=>u.id===id)||{name:'Former member'};
+const avg=a=>a.length?(a.reduce((s,x)=>s+x.r,0)/a.length).toFixed(1):'–';
+const fmt=t=>new Date(t).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+function modal(html){const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="modal" role="dialog" aria-modal="true">'+html+'</div>';o.onclick=e=>{if(e.target===o)closeM()};document.body.appendChild(o)}
+function closeM(){const o=document.getElementById('ov');if(o)o.remove()}
+const opts=(a,sel)=>a.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+const val=id=>document.getElementById(id).value.trim();
+function go(t){tab=t;flt={q:'',sub:'',type:''};render()}
+
+function login(id){me=S.users.find(u=>u.id===id);tab='home';render()}
+function logout(){me=null;render()}
+function register(){
+ const n=val('rn'),role=val('rr'),b=val('rb'),y=+val('ry');
+ if(n.length<2)return toast('Enter your full name.');
+ if(role==='mentor'&&y<2)return toast('Mentors must be 2nd year or above.');
+ const u={id:'u'+Date.now(),name:n,role,branch:b,year:role==='fresher'?1:Math.max(y,2),paid:false};
+ if(role==='faculty')u.year=0;
+ S.users.push(u);save();closeM();login(u.id);toast('Welcome to PeerLadder, '+n.split(' ')[0]+'.')}
+function regForm(){modal(`<h2>Create account</h2><label>Full name</label><input id="rn" autocomplete="name"><label>I am a</label><select id="rr"><option value="fresher">Fresher (1st year)</option><option value="mentor">Mentor (2nd–4th year)</option><option value="faculty">Course teacher</option></select><label>Branch</label><select id="rb">${opts(BR)}</select><label>Year (mentors)</label><select id="ry"><option>2</option><option>3</option><option>4</option></select><div class="row" style="margin-top:14px"><button class="btn" onclick="register()">Create account</button><button class="btn ghost" onclick="closeM()">Cancel</button></div>`)}
+
+function pay(){modal(`<h2>Semester pass · ₹${S.cfg.fee}</h2><p class="mut">Unlocks session booking, the curated notes library and past papers for this semester. Demo mode: no real payment is taken — a payment gateway (e.g. Razorpay) plugs in here.</p><div class="row"><button class="btn gold" onclick="paid()">Pay ₹${S.cfg.fee} (demo)</button><button class="btn ghost" onclick="closeM()">Not now</button></div>`)}
+function paid(){me.paid=true;save();closeM();toast('Pass active. Happy learning!');render()}
+function needPass(){if(me.role==='fresher'&&!me.paid){pay();return true}return false}
+
+function book(id){if(needPass())return;const s=S.sessions.find(x=>x.id===id);
+ if(s.book.length>=s.cap)return toast('This session is full.');
+ if(s.branch!==me.branch)return toast('Sessions are matched to your own branch ('+me.branch+').');
+ s.book.push(me.id);save();toast('Slot booked.');render()}
+function unbook(id){const s=S.sessions.find(x=>x.id===id);s.book=s.book.filter(u=>u!==me.id);save();toast('Booking cancelled.');render()}
+function complete(id){S.sessions.find(x=>x.id===id).done=true;save();toast('Marked completed.');render()}
+function delS(id){if(!confirm('Delete this session?'))return;S.sessions=S.sessions.filter(x=>x.id!==id);save();render()}
+function sessForm(){modal(`<h2>New session</h2><label>Title</label><input id="st" placeholder="e.g. Trees & Graphs: exam-relevant only"><label>Subject</label><select id="ss">${opts(me.subs||SUBJ[me.branch]||[])}</select><label>Date &amp; time</label><input id="sw" type="datetime-local"><label>Duration (hours, 2–3 recommended)</label><input id="sh" type="number" min="1" max="4" step="0.5" value="2"><label>Seats</label><input id="sc" type="number" min="1" max="200" value="30"><label>Video room link (Whereby / Around)</label><input id="sl" placeholder="https://"><div class="row" style="margin-top:14px"><button class="btn" onclick="addSess()">Publish session</button><button class="btn ghost" onclick="closeM()">Cancel</button></div>`)}
+function addSess(){const t=val('st'),w=val('sw'),h=+val('sh'),c=+val('sc'),l=val('sl');
+ if(t.length<4)return toast('Give the session a clear title.');if(!w||new Date(w)<new Date())return toast('Pick a future date and time.');
+ if(!(h>0)||!(c>0))return toast('Duration and seats must be positive.');
+ if(l&&!/^https?:\/\//.test(l))return toast('Video link must start with https://');
+ S.sessions.push({id:'s'+Date.now(),mentor:me.id,branch:me.branch,subject:val('ss'),title:t,when:new Date(w).toISOString(),hrs:h,cap:c,link:l,book:[],done:false,ratings:[]});
+ save();closeM();toast('Session published.');render()}
+function rateForm(id){modal(`<h2>Rate this session</h2><label>Rating</label><select id="rt"><option value="5">5 – Excellent</option><option value="4">4 – Good</option><option value="3">3 – Okay</option><option value="2">2 – Weak</option><option value="1">1 – Not useful</option></select><label>What helped or what should change?</label><textarea id="rc" rows="3"></textarea><div class="row" style="margin-top:14px"><button class="btn" onclick="rate('${id}')">Send feedback</button><button class="btn ghost" onclick="closeM()">Cancel</button></div>`)}
+function rate(id){const s=S.sessions.find(x=>x.id===id);s.ratings.push({u:me.id,r:+val('rt'),c:val('rc')});save();closeM();toast('Thanks — feedback sent.');render()}
+
+function noteForm(){modal(`<h2>Share notes</h2><p class="mut">Goes live after a faculty advisor approves it.</p><label>Title</label><input id="nt"><label>Subject</label><select id="ns">${opts(me.subs||SUBJ[me.branch]||[])}</select><label>Type</label><select id="ny">${opts(TYPES)}</select><label>Content</label><textarea id="nb" rows="6" placeholder="Key topics, exam pattern, shortcuts…"></textarea><div class="row" style="margin-top:14px"><button class="btn" onclick="addNote()">Submit for review</button><button class="btn ghost" onclick="closeM()">Cancel</button></div>`)}
+function addNote(){const t=val('nt'),b=val('nb');if(t.length<4||b.length<20)return toast('Add a title and at least 20 characters of content.');
+ S.notes.push({id:'n'+Date.now(),by:me.id,branch:me.branch,subject:val('ns'),type:val('ny'),title:t,body:b,status:'pending'});save();closeM();toast('Submitted for faculty review.');render()}
+function review(id,ok){const n=S.notes.find(x=>x.id===id);if(ok)n.status='approved';else S.notes=S.notes.filter(x=>x.id!==id);save();toast(ok?'Approved.':'Rejected and removed.');render()}
+function openNote(id){if(needPass())return;const n=S.notes.find(x=>x.id===id);modal(`<span class="pill t">${esc(n.type)}</span><span class="pill">${esc(n.subject)}</span><h2 style="margin-top:8px">${esc(n.title)}</h2><p class="mut">By ${esc(U(n.by).name)} · ${esc(n.branch)}</p><p style="white-space:pre-wrap">${esc(n.body)}</p><button class="btn ghost" onclick="closeM()">Close</button>`)}
+
+function doubtForm(){modal(`<h2>Ask a doubt</h2><label>Subject</label><select id="ds">${opts(me.subs||SUBJ[me.branch]||[])}</select><label>Your question</label><textarea id="dq" rows="4"></textarea><div class="row" style="margin-top:14px"><button class="btn" onclick="addDoubt()">Post doubt</button><button class="btn ghost" onclick="closeM()">Cancel</button></div>`)}
+function addDoubt(){const q=val('dq');if(q.length<10)return toast('Describe your doubt in a sentence or two.');
+ S.doubts.unshift({id:'d'+Date.now(),by:me.id,branch:me.branch,subject:val('ds'),q,ans:[],esc:false,solved:false});save();closeM();toast('Doubt posted.');render()}
+function answer(id){const el=document.getElementById('a'+id),t=el.value.trim();if(t.length<3)return toast('Write an answer first.');
+ S.doubts.find(x=>x.id===id).ans.push({by:me.id,t});save();render()}
+function esc2(id){S.doubts.find(x=>x.id===id).esc=true;save();toast('Escalated to faculty.');render()}
+function solve(id){S.doubts.find(x=>x.id===id).solved=true;save();render()}
+
+function loginView(){return`<div class="wrap"><div class="hero"><div class="logo" style="margin-bottom:14px">${brand()}</div><h1>${esc(S.cfg.tagline)}</h1><p>Book a short session with a senior from your own branch, get exam-ready notes, and clear doubts in one place.</p><div class="chain"><span>4th year</span>→<span>3rd year</span>→<span>2nd year</span>→<span style="background:var(--gold);color:#222a5c">1st year</span></div></div>
+<h2 style="margin-top:22px">Try a demo account</h2><div class="grid">${S.users.map(u=>`<button class="card" style="text-align:left;cursor:pointer" onclick="login('${u.id}')"><b>${esc(u.name)}</b><br><span class="pill ${u.role==='mentor'?'g':u.role==='faculty'?'r':'t'}">${RL[u.role]||u.role}</span><span class="pill">${u.branch}${u.year?' · Year '+u.year:''}</span></button>`).join('')}</div>
+<p><button class="btn gold" onclick="regForm()">Create your own account</button> <button class="btn ghost" onclick="resetData()">Reset demo data</button></p></div>`}
+function resetData(){if(!confirm('Reset all demo data?'))return;S=seed();save();me=null;render();toast('Demo data reset.')}
+
+function homeView(){
+ const mySess=S.sessions.filter(s=>me.role==='mentor'?s.mentor===me.id:s.book.includes(me.id));
+ const up=mySess.filter(s=>!s.done).sort((a,b)=>a.when>b.when?1:-1);
+ let stats='';
+ if(me.role==='fresher')stats=`<div class="card"><div class="stat">${up.length}</div>upcoming sessions booked</div><div class="card"><div class="stat">${S.notes.filter(n=>n.status==='approved'&&n.branch===me.branch).length}</div>notes &amp; papers for ${me.branch}</div><div class="card"><div class="stat">${S.doubts.filter(d=>d.by===me.id&&!d.solved).length}</div>open doubts</div>`;
+ if(me.role==='mentor'){const mine=S.sessions.filter(s=>s.mentor===me.id),hrs=mine.filter(s=>s.done).reduce((a,s)=>a+s.hrs,0),rt=mine.flatMap(s=>s.ratings);
+  stats=`<div class="card"><div class="stat">${hrs}</div>hours mentored</div><div class="card"><div class="stat">${avg(rt)}</div>average rating (${rt.length})</div><div class="card"><div class="stat">${mine.reduce((a,s)=>a+s.book.length,0)}</div>total bookings</div>`;
+  if(hrs>=4)stats+=`<div class="card" style="grid-column:1/-1"><span class="pill o">Certificate eligible</span> You've mentored ${hrs} hours <button class="btn sm gold" onclick="certDL()">Download certificate</button></div>`}
+ if(isF())stats=`<div class="card"><div class="stat">${S.notes.filter(n=>n.status==='pending').length}</div>notes awaiting approval</div><div class="card"><div class="stat">${S.doubts.filter(d=>d.esc&&!d.solved).length}</div>escalated doubts</div><div class="card"><div class="stat">${avg(S.sessions.flatMap(s=>s.ratings))}</div>average session rating</div><div class="card"><div class="stat">${S.sessions.reduce((a,s)=>a+s.book.length,0)}</div>freshers served</div>`;
+ return`<h2>Hello, ${esc(me.name.split(' ')[0])}</h2><div class="grid">${stats}</div>
+ ${me.role==='fresher'&&!me.paid?`<div class="card" style="margin-top:14px;border-color:var(--gold)"><b>Activate your semester pass</b><p class="mut">₹${S.cfg.fee} unlocks bookings, notes and past papers.</p><button class="btn gold" onclick="pay()">Activate pass</button></div>`:''}
+ ${!isF()?`<h3 style="margin-top:22px">${me.role==='mentor'?'Your next sessions':'Your bookings'}</h3>${up.length?`<div class="grid">${up.map(sessCard).join('')}</div>`:`<div class="empty">Nothing scheduled yet. <button class="btn sm" onclick="go('sessions')">Browse sessions</button></div>`}`:''}`}
+
+function sessCard(s){
+ const m=U(s.mentor),booked=s.book.includes(me.id),left=s.cap-s.book.length,rated=s.ratings.some(r=>r.u===me.id);let act='';
+ if(me.role==='fresher'){
+  if(s.done)act=booked&&!rated?`<button class="btn sm gold" onclick="rateForm('${s.id}')">Rate session</button>`:booked?'<span class="pill o">Rated</span>':'<span class="pill">Completed</span>';
+  else if(booked)act=`${s.link?`<a class="btn sm" style="text-decoration:none" href="${esc(s.link)}" target="_blank" rel="noopener">Join room</a>`:''}<button class="btn sm ghost" onclick="unbook('${s.id}')">Cancel booking</button>`;
+  else act=left>0?`<button class="btn sm" onclick="book('${s.id}')">Book slot</button>`:'<span class="pill r">Full</span>'}
+ if((me.role==='mentor'&&s.mentor===me.id)||isF())act=(!s.done?`<button class="btn sm" onclick="complete('${s.id}')">Mark completed</button>`:'')+`<button class="btn sm red" onclick="delS('${s.id}')">Delete</button>`;
+ return`<div class="card"><span class="pill t">${esc(s.branch)}</span><span class="pill">${esc(s.subject)}</span>${s.done?'<span class="pill">Done</span>':''}<h3 style="margin-top:8px;font-size:18px">${esc(s.title)}</h3><p class="mut">${esc(m.name)} · Year ${m.year}<br>${fmt(s.when)} · ${s.hrs} h · ${left} of ${s.cap} seats left · ★ ${avg(s.ratings)}</p><div class="row">${act}</div></div>`}
+
+function filterBar(subs,types){return`<div class="filters"><input placeholder="Search…" value="${esc(flt.q)}" oninput="flt.q=this.value;renderList()" aria-label="Search"><select onchange="flt.sub=this.value;renderList()" aria-label="Subject"><option value="">All subjects</option>${opts(subs,flt.sub)}</select>${types?`<select onchange="flt.type=this.value;renderList()" aria-label="Type"><option value="">All types</option>${opts(TYPES,flt.type)}</select>`:''}</div>`}
+const allSubs=b=>b?SUBJ[b]:[...new Set(Object.values(SUBJ).flat())];
+const match=(o,txt)=>(!flt.q||txt.toLowerCase().includes(flt.q.toLowerCase()))&&(!flt.sub||o.subject===flt.sub)&&(!flt.type||o.type===flt.type);
+function renderList(){const el=document.getElementById('list');if(el)el.innerHTML=LISTS[tab]()}
+
+const LISTS={
+sessions(){const l=S.sessions.filter(s=>(isF()||s.branch===me.branch)&&match(s,s.title+U(s.mentor).name)).sort((a,b)=>a.done-b.done||(a.when>b.when?1:-1));
+ return l.length?`<div class="grid">${l.map(sessCard).join('')}</div>`:'<div class="empty">No sessions match. Try clearing the filters.</div>'},
+notes(){const l=S.notes.filter(n=>(isF()||n.branch===me.branch)&&(n.status==='approved'||isF()||n.by===me.id)&&match(n,n.title+n.body));
+ return l.length?`<div class="grid">${l.map(n=>{const locked=me.role==='fresher'&&!me.paid;return`<div class="card"><span class="pill t">${esc(n.type)}</span><span class="pill">${esc(n.subject)}</span>${n.status==='pending'?'<span class="pill g">Pending review</span>':''}<h3 style="margin-top:8px;font-size:18px">${esc(n.title)}</h3><p class="mut">By ${esc(U(n.by).name)}${locked?' · 🔒 Pass required':''}</p><div class="row"><button class="btn sm" onclick="openNote('${n.id}')">${locked?'Unlock':'Open'}</button>${isF()&&n.status==='pending'?`<button class="btn sm gold" onclick="review('${n.id}',true)">Approve</button><button class="btn sm red" onclick="review('${n.id}',false)">Reject</button>`:''}</div></div>`}).join('')}</div>`:'<div class="empty">No notes here yet. Mentors can share the first set.</div>'},
+doubts(){const l=S.doubts.filter(x=>(isF()||x.branch===me.branch)&&match(x,x.q));
+ return l.length?l.map(x=>`<div class="card" style="margin-bottom:12px"><span class="pill">${esc(x.subject)}</span>${x.solved?'<span class="pill o">Resolved</span>':''}${x.esc?'<span class="pill r">Escalated to faculty</span>':''}<p style="margin:8px 0"><b>${esc(x.q)}</b><br><span class="mut">Asked by ${esc(U(x.by).name)}</span></p>${x.ans.map(a=>`<div class="ans"><span class="mut">${esc(U(a.by).name)} (${U(a.by).role||''})</span><br>${esc(a.t)}</div>`).join('')}
+ ${!x.solved&&me.role!=='fresher'||!x.solved&&x.by!==me.id?`<div class="row"><input id="a${x.id}" placeholder="Write an answer…" aria-label="Answer" style="flex:1"><button class="btn sm" onclick="answer('${x.id}')">Answer</button></div>`:''}
+ <div class="row" style="margin-top:8px">${isF()?`<button class="btn sm red" onclick="delD('${x.id}')">Delete</button>`:''}${!x.esc&&!x.solved&&!isF()?`<button class="btn sm ghost" onclick="esc2('${x.id}')">Escalate to faculty</button>`:''}${!x.solved&&(x.by===me.id||isF())?`<button class="btn sm ghost" onclick="solve('${x.id}')">Mark resolved</button>`:''}</div></div>`).join(''):'<div class="empty">No doubts yet. Ask the first one — a senior will reply.</div>'},
+mentors(){const ms=S.users.filter(u=>u.role==='mentor'&&(isF()||u.branch===me.branch)).map(u=>{const ss=S.sessions.filter(s=>s.mentor===u.id),rt=ss.flatMap(s=>s.ratings);return{u,n:ss.length,hrs:ss.filter(s=>s.done).reduce((a,s)=>a+s.hrs,0),rt:avg(rt),k:rt.length,notes:S.notes.filter(n=>n.by===u.id&&n.status==='approved').length}}).sort((a,b)=>b.hrs-a.hrs);
+ return`<div class="card scroll"><table><tr><th>Mentor</th><th>Branch</th><th>Sessions</th><th>Hours</th><th>Rating</th><th>Notes</th><th></th></tr>${ms.map(m=>`<tr><td>${esc(m.u.name)} <span class="mut">Yr ${m.u.year}</span></td><td>${m.u.branch}</td><td>${m.n}</td><td>${m.hrs}</td><td>★ ${m.rt} (${m.k})</td><td>${m.notes}</td><td>${m.hrs>=4?'<span class="pill o">Certificate eligible</span>':''}</td></tr>`).join('')}</table></div>`}};
+
+function pageView(){
+ const titles={sessions:['Sessions','Short, exam-focused sessions from seniors in your branch.'],notes:['Notes library','Approved notes, cheat-sheets and past papers.'],doubts:['Doubts forum','Ask once; seniors and faculty answer.'],mentors:['Mentors','Hours taught, ratings and recognition.']};
+ const [t,sub]=titles[tab];
+ const subs=allSubs(isF()?'':me.branch);
+ const btn={sessions:me.role==='mentor'?'<button class="btn" onclick="sessForm()">New session</button>':'',notes:me.role==='mentor'?'<button class="btn" onclick="noteForm()">Share notes</button>':'',doubts:!isF()?'<button class="btn" onclick="doubtForm()">Ask a doubt</button>':'',mentors:''}[tab];
+ return`<div class="row" style="justify-content:space-between"><div><h2>${t}</h2><p class="mut" style="margin:0">${sub}</p></div>${btn}</div>${tab==='mentors'?'':filterBar(subs,tab==='notes')}<div id="list">${LISTS[tab]()}</div>`}
+
+function render(){
+ const app=document.getElementById('app');
+ if(!me){app.innerHTML=loginView();return}
+ const tabs=[['home','Home'],['sessions','Sessions'],['notes','Notes'],['doubts','Doubts'],['mentors','Mentors']];
+ app.innerHTML=`<header><div class="wrap"><div class="logo">${brand()}</div><nav>${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</nav><span class="who">${esc(me.name)} · ${me.role}</span><button class="btn sm ghost" style="color:#fff;border-color:#5a64a0" onclick="logout()">Sign out</button></div></header><main class="wrap">${tab==='home'?homeView():pageView()}</main>`}
+load();
+</script>
+<script>
+const RL={fresher:'Fresher',mentor:'Mentor',faculty:'Course teacher',dev:'Developer'};
+const DEF={home:'Home',sessions:'Sessions',notes:'Notes',doubts:'Doubts',mentors:'Mentors',attendance:'Attendance',schedule:'My schedule',take:'Take attendance',analytics:'Analytics',settings:'Settings',admin:'Developer'};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SUBS=[['att','Attendance'],['tt','Timetable'],['an','Analytics'],['tk','Tasks & notes'],['set','Settings']];
+const isF=()=>me.role==='faculty'||me.role==='dev';
+const isS=()=>me.role==='fresher'||me.role==='mentor';
+const brand=()=>{const n=S.cfg.name;return esc(n.slice(0,4))+'<b>'+esc(n.slice(4))+'</b>'};
+const pad=n=>String(n).padStart(2,'0');
+const iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const iso2=n=>{const x=new Date();x.setDate(x.getDate()+n);return iso(x.getFullYear(),x.getMonth(),x.getDate())};
+let sub='att',cal={y:new Date().getFullYear(),m:new Date().getMonth(),sel:iso2(0)};
+document.head.insertAdjacentHTML('beforeend','<style>label{display:block;margin:10px 0 4px}.bar{position:relative;height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%}.bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--navy);text-decoration:none}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.day{min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer}.day.sel{outline:3px solid var(--gold)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:1px}.dot.p{background:var(--ok)}.dot.a{background:var(--red)}.dot.c{background:var(--mut)}.dot.n{border:2px solid var(--teal)}details.card{margin-bottom:10px}summary{cursor:pointer;font-weight:700}</style>');
+
+function migrate(){
+ S.cfg=Object.assign({name:'PeerLadder',tagline:'Seniors teaching juniors, branch by branch.',fee:499,labels:{}},S.cfg);
+ if(S.cfg.subj)Object.assign(SUBJ,S.cfg.subj);
+ if(!S.users.find(u=>u.id==='d1'))S.users.push({id:'d1',name:'Dev Admin',role:'dev',branch:'CSE',year:0});
+ S.users.forEach(u=>{if(u.target==null)u.target=75});
+ S.tsched=S.tsched||[{id:'ts1',uid:'f1',day:'Wed',from:'17:00',to:'18:00',label:'Doubt clinic (online)'},{id:'ts2',uid:'f1',day:'Fri',from:'16:00',to:'17:00',label:'Notes review'}];
+ S.tasks=S.tasks||[{id:'k1',uid:'u1',t:'Finish DS assignment 2',due:iso2(3),done:false},{id:'k2',uid:'u1',t:'Revise Discrete Maths unit 1',due:iso2(1),done:true}];
+ S.pn=S.pn||[{id:'p1',uid:'u1',title:'Prof tip',body:'Internals: trees carry the most marks.'}];
+ if(!S.tt){S.tt=[];const sb=SUBJ.CSE;for(let i=-20;i<=6;i++){const dt=new Date();dt.setDate(dt.getDate()+i);if(dt.getDay()%6===0)continue;const k=i+40;S.tt.push({id:'t'+i,uid:'u1',subject:sb[k%3],date:iso2(i),time:'10:00',st:i>=0?'':(k%7===0||k%11===0?'a':'p')})}}
+ save()}
+
+function stats(uid){const m={};S.tt.filter(e=>e.uid===uid).forEach(e=>{const s=m[e.subject]||(m[e.subject]={held:0,att:0});if(e.st==='p'){s.held++;s.att++}else if(e.st==='a')s.held++});return m}
+function calc(att,held,T){T=Math.min(T,99)/100;const p=held?att/held:0;if(held&&p<T)return{p:p*100,bad:1,n:Math.ceil((T*held-att)/(1-T))};return{p:p*100,n:held?Math.floor(att/T-held):0}}
+const pctOf=r=>{const h=r.filter(e=>e.st==='p'||e.st==='a');return h.length?100*h.filter(e=>e.st==='p').length/h.length:NaN};
+const bar=(l,p,c='var(--teal)')=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(l)}</span><b>${isNaN(p)?'–':Math.round(p)+'%'}</b></div><div class="bar"><i style="width:${isNaN(p)?0:Math.min(p,100)}%;background:${c}"></i></div></div>`;
+
+function attView(){const T=me.target,st=stats(me.id),subs=[...new Set([...(me.subs||SUBJ[me.branch]||[]),...Object.keys(st)])];let A=0,H=0;
+ const cards=subs.map(s=>{const x=st[s]||{held:0,att:0};A+=x.att;H+=x.held;const c=calc(x.att,x.held,T),col=c.bad?'var(--red)':'var(--ok)';
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="font-size:18px;margin:0">${esc(s)}</h3><button class="btn sm ghost" onclick="delSubj('${encodeURIComponent(s)}')" aria-label="Remove ${esc(s)}">Remove</button></div><div class="stat" style="color:${col}">${x.held?c.p.toFixed(1)+'%':'–'}</div><div class="bar"><i style="width:${Math.min(c.p,100)}%;background:${col}"></i><u style="left:${T}%"></u></div><p class="mut">Held ${x.held} · Attended ${x.att} · Missed ${x.held-x.att}</p><p>${!x.held?'Mark classes in Timetable to see this.':c.bad?`Attend the next <b>${c.n}</b> class${c.n>1?'es':''} in a row to reach ${T}%.`:`You can miss <b>${c.n}</b> more class${c.n===1?'':'es'} and stay above ${T}%.`}</p></div>`}).join('');
+ const o=calc(A,H,T);
+ return`<h2>Attendance</h2><p class="mut">Required: ${T}% (change in Settings)</p><div class="filters"><input id="sb_n" placeholder="Add a subject, e.g. Engineering Physics" aria-label="New subject" onkeydown="if(event.key==='Enter')addSubj()"><button class="btn" onclick="addSubj()">Add subject</button></div><div class="card" style="margin-bottom:14px"><div class="stat">${H?o.p.toFixed(1)+'%':'–'}</div>Overall · ${A} of ${H} classes attended</div><div class="grid">${cards}</div>`}
+
+function addSubj(){const v=val('sb_n');if(v.length<2)return toast('Type a subject name.');const cur=me.subs||[...(SUBJ[me.branch]||[])];if(cur.some(x=>x.toLowerCase()===v.toLowerCase()))return toast('That subject is already in your list.');me.subs=[...cur,v];save();toast('Subject added.');render()}
+function delSubj(e){const s=decodeURIComponent(e);if(!confirm('Remove '+s+'? Its timetable classes and attendance are deleted too.'))return;me.subs=(me.subs||SUBJ[me.branch]||[]).filter(x=>x!==s);S.tt=S.tt.filter(x=>!(x.uid===me.id&&x.subject===s));save();toast('Subject removed.');render()}
+function calNav(n){cal.m+=n;if(cal.m>11){cal.m=0;cal.y++}if(cal.m<0){cal.m=11;cal.y--}render()}
+function mark(id,st){S.tt.find(e=>e.id===id).st=st;save();render()}
+function delT(id){S.tt=S.tt.filter(e=>e.id!==id);save();render()}
+function addT(){const s=val('ts_s'),tm=val('ts_t'),r=Math.max(1,Math.min(20,+val('ts_r')||1));if(!s)return toast('Type or pick a subject.');const cur=me.subs||[...(SUBJ[me.branch]||[])];if(!cur.some(x=>x.toLowerCase()===s.toLowerCase()))me.subs=[...cur,s];
+ const b=new Date(cal.sel+'T00:00');for(let i=0;i<r;i++){const x=new Date(b);x.setDate(b.getDate()+7*i);S.tt.push({id:'t'+Date.now()+i,uid:me.id,subject:s,date:iso(x.getFullYear(),x.getMonth(),x.getDate()),time:tm||'10:00',st:''})}
+ save();toast('Class added.');render()}
+function ttView(){const first=new Date(cal.y,cal.m,1),n=new Date(cal.y,cal.m+1,0).getDate();let cells='';for(let i=0;i<first.getDay();i++)cells+='<i></i>';
+ for(let d=1;d<=n;d++){const ds=iso(cal.y,cal.m,d),es=S.tt.filter(e=>e.uid===me.id&&e.date===ds);cells+=`<button class="day${ds===cal.sel?' sel':''}" onclick="cal.sel='${ds}';render()" aria-label="${ds}"><b>${d}</b><span>${es.map(e=>`<em class="dot ${e.st||'n'}"></em>`).join('')}</span></button>`}
+ const es=S.tt.filter(e=>e.uid===me.id&&e.date===cal.sel).sort((a,b)=>a.time>b.time?1:-1),subs=me.subs||SUBJ[me.branch]||[];
+ return`<h2>Timetable</h2><div class="card"><div class="row" style="justify-content:space-between"><button class="btn sm ghost" onclick="calNav(-1)" aria-label="Previous month">‹</button><b>${new Date(cal.y,cal.m).toLocaleString([],{month:'long',year:'numeric'})}</b><button class="btn sm ghost" onclick="calNav(1)" aria-label="Next month">›</button></div><div class="cal">${['S','M','T','W','T','F','S'].map(x=>`<small>${x}</small>`).join('')}${cells}</div><p class="mut"><em class="dot p"></em> present <em class="dot a"></em> absent <em class="dot c"></em> cancelled <em class="dot n"></em> not marked</p></div>
+<div class="card" style="margin-top:14px"><h3>${cal.sel}</h3>${es.length?es.map(e=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><b style="flex:1">${esc(e.subject)} <span class="mut">${esc(e.time)}</span></b><button class="btn sm ${e.st==='p'?'':'ghost'}" onclick="mark('${e.id}','p')">Present</button><button class="btn sm ${e.st==='a'?'red':'ghost'}" onclick="mark('${e.id}','a')">Absent</button><button class="btn sm ghost" onclick="mark('${e.id}','c')">Cancelled</button><button class="btn sm ghost" onclick="delT('${e.id}')" aria-label="Delete class">✕</button></div>`).join(''):'<p class="mut">No classes on this day. Add one below.</p>'}
+<h3 style="margin-top:14px;font-size:16px">Add a class</h3><div class="filters"><input id="ts_s" list="sl" placeholder="Subject (type a new one)" aria-label="Subject"><datalist id="sl">${subs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><input id="ts_t" type="time" value="10:00" aria-label="Time"><input id="ts_r" type="number" min="1" max="20" value="1" aria-label="Repeat weekly for"><button class="btn" onclick="addT()">Add</button></div><p class="mut">The number is how many weeks to repeat this class.</p></div>`}
+
+function anView(){
+ if(isF()){const rows=S.users.filter(u=>u.role==='fresher'||u.role==='mentor').map(u=>({u,p:pctOf(S.tt.filter(e=>e.uid===u.id))})).filter(r=>!isNaN(r.p)),low=rows.filter(r=>r.p<r.u.target),ss=S.sessions,rt=ss.flatMap(s=>s.ratings),dv=S.doubts,R=avg(rt);
+  return`<h2>Analytics</h2><div class="grid"><div class="card"><h3>Attendance by student</h3>${rows.map(r=>bar(r.u.name,r.p,r.p<r.u.target?'var(--red)':'var(--ok)')).join('')||'<p class="mut">No attendance data yet.</p>'}</div><div class="card"><h3>Below target</h3>${low.length?low.map(r=>`<p>${esc(r.u.name)} · ${r.p.toFixed(0)}% (needs ${r.u.target}%)</p>`).join(''):'<p class="mut">Everyone is on target.</p>'}</div><div class="card"><h3>Sessions</h3>${bar('Average rating (of 5)',R==='–'?NaN:R*20)}${bar('Seats filled',100*ss.reduce((a,s)=>a+s.book.length,0)/Math.max(1,ss.reduce((a,s)=>a+s.cap,0)))}<p class="mut">${ss.length} sessions · ${rt.length} ratings</p></div><div class="card"><h3>Content &amp; doubts</h3>${bar('Notes approved',100*S.notes.filter(n=>n.status==='approved').length/Math.max(1,S.notes.length))}${bar('Doubts resolved',100*dv.filter(x=>x.solved).length/Math.max(1,dv.length))}${bar('Doubts escalated',100*dv.filter(x=>x.esc).length/Math.max(1,dv.length),'var(--gold)')}</div></div>`}
+ const mine=S.tt.filter(e=>e.uid===me.id),st=stats(me.id),all=pctOf(mine),tk=S.tasks.filter(t=>t.uid===me.id),bk=S.sessions.filter(s=>s.book.includes(me.id));
+ const wk=[3,2,1,0].map(i=>{const a=new Date();a.setDate(a.getDate()-7*i-a.getDay());const b=new Date(a);b.setDate(a.getDate()+6);const A=iso(a.getFullYear(),a.getMonth(),a.getDate());const B=iso(b.getFullYear(),b.getMonth(),b.getDate());return[i?i+' wk ago':'This week',pctOf(mine.filter(e=>e.date>=A&&e.date<=B))]});
+ const miss=Object.entries(st).map(([s,x])=>[s,x.held-x.att]).filter(m=>m[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ return`<h2>Analytics</h2><div class="grid"><div class="card"><div class="stat">${isNaN(all)?'–':Math.round(all)+'%'}</div>overall attendance</div><div class="card"><div class="stat">${tk.length?Math.round(100*tk.filter(t=>t.done).length/tk.length):0}%</div>tasks done (${tk.filter(t=>t.done).length} of ${tk.length})</div><div class="card"><div class="stat">${bk.filter(s=>s.done).length}</div>mentor sessions attended</div><div class="card"><h3>By subject</h3>${Object.entries(st).map(([s,x])=>bar(s,100*x.att/x.held,100*x.att/x.held<me.target?'var(--red)':'var(--ok)')).join('')||'<p class="mut">No classes marked yet.</p>'}</div><div class="card"><h3>Weekly trend</h3>${wk.map(([l,p])=>bar(l,p)).join('')}</div><div class="card"><h3>Most missed</h3>${miss.map(m=>`<p>${esc(m[0])} · ${m[1]} missed</p>`).join('')||'<p class="mut">Nothing missed yet.</p>'}</div></div>`}
+
+function addK(){const t=val('tk_t');if(t.length<2)return toast('Type a task first.');S.tasks.push({id:'k'+Date.now(),uid:me.id,t,due:val('tk_d'),done:false});save();render()}
+function togK(id){const t=S.tasks.find(x=>x.id===id);t.done=!t.done;save();render()}
+function delK(id){S.tasks=S.tasks.filter(x=>x.id!==id);save();render()}
+function addP(){const t=val('pn_t'),b=val('pn_b');if(!t&&!b)return toast('Write something first.');S.pn.push({id:'p'+Date.now(),uid:me.id,title:t||'Untitled',body:b});save();render()}
+function delP(id){S.pn=S.pn.filter(x=>x.id!==id);save();render()}
+function tkView(){const tk=S.tasks.filter(t=>t.uid===me.id).sort((a,b)=>a.done-b.done||(a.due>b.due?1:-1)),pn=S.pn.filter(p=>p.uid===me.id);
+ return`<h2>Tasks &amp; notes</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h3>Tasks</h3><div class="filters"><input id="tk_t" placeholder="New task" aria-label="Task"><input id="tk_d" type="date" aria-label="Due date"><button class="btn" onclick="addK()">Add</button></div>${tk.length?tk.map(t=>`<div class="row" style="padding:6px 0"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="togK('${t.id}')" aria-label="Done"><span style="flex:1;${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.t)} <span class="mut">${esc(t.due)}</span></span><button class="btn sm ghost" onclick="delK('${t.id}')" aria-label="Delete task">✕</button></div>`).join(''):'<p class="mut">No tasks yet. Add your first above.</p>'}</div>
+<div class="card"><h3>My notes</h3><input id="pn_t" placeholder="Title" aria-label="Note title"><textarea id="pn_b" rows="3" placeholder="Write a note…" style="margin:6px 0" aria-label="Note"></textarea><button class="btn" onclick="addP()">Save note</button>${pn.map(p=>`<div class="ans"><b>${esc(p.title)}</b> <button class="btn sm ghost" onclick="delP('${p.id}')" aria-label="Delete note">✕</button><br><span style="white-space:pre-wrap">${esc(p.body)}</span></div>`).join('')}</div></div>`}
+
+function setMe(f,v){if(f==='target')v=Math.max(1,Math.min(99,+v||75));if(f==='subs')v=v.split(',').map(x=>x.trim()).filter(Boolean);me[f]=v;save();toast('Saved.');render()}
+function clearMine(){if(!confirm('Delete your timetable, attendance, tasks and notes?'))return;S.tt=S.tt.filter(e=>e.uid!==me.id);S.tasks=S.tasks.filter(e=>e.uid!==me.id);S.pn=S.pn.filter(e=>e.uid!==me.id);save();render()}
+function setView(){return`<h2>Settings</h2><div class="card"><label>Display name</label><input value="${esc(me.name)}" onchange="setMe('name',this.value.trim()||me.name)"><label>Theme</label><select onchange="setMe('theme',this.value)"><option value="">Match device</option><option value="light" ${me.theme==='light'?'selected':''}>Light</option><option value="dark" ${me.theme==='dark'?'selected':''}>Dark</option></select>${isS()?`<label>Required attendance (%)</label><input type="number" min="1" max="99" value="${me.target}" onchange="setMe('target',this.value)"><label>My subjects (comma separated)</label><input value="${esc((me.subs||SUBJ[me.branch]||[]).join(', '))}" onchange="setMe('subs',this.value)"><p><button class="btn red" onclick="clearMine()">Clear my attendance, tasks and notes</button></p>`:''}</div>`}
+
+function edS(id,f,v){S.tsched.find(x=>x.id===id)[f]=v;save();toast('Saved.')}
+function delSl(id){S.tsched=S.tsched.filter(x=>x.id!==id);save();render()}
+function addS(){S.tsched.push({id:'ts'+Date.now(),uid:me.id,day:'Mon',from:'16:00',to:'17:00',label:'Office hours'});save();render()}
+function schView(){const l=S.tsched.filter(x=>me.role==='dev'||x.uid===me.id);return`<h2>My schedule</h2><p class="mut">Students see these slots as your office hours on their Home page.</p><div class="card">${l.map(x=>`<div class="filters"><select onchange="edS('${x.id}','day',this.value)" aria-label="Day">${opts(DAYS,x.day)}</select><input type="time" value="${x.from}" onchange="edS('${x.id}','from',this.value)" aria-label="From"><input type="time" value="${x.to}" onchange="edS('${x.id}','to',this.value)" aria-label="To"><input value="${esc(x.label)}" onchange="edS('${x.id}','label',this.value)" aria-label="Label"><button class="btn sm red" onclick="delSl('${x.id}')">Remove</button></div>`).join('')||'<p class="mut">No slots yet.</p>'}<button class="btn" onclick="addS()">Add slot</button></div>`}
+function delD(id){if(!confirm('Delete this doubt?'))return;S.doubts=S.doubts.filter(x=>x.id!==id);save();render()}
+
+function ed(col,id,f,v){S[col].find(x=>x.id===id)[f]=v;save();toast('Saved.');if(col==='users'&&id===me.id)render()}
+function rm(col,id){if(!confirm('Delete permanently?'))return;S[col]=S[col].filter(x=>x.id!==id);save();render()}
+function cfgSet(k,v){S.cfg[k]=k==='fee'?Math.max(0,+v||0):v;save();toast('Saved.');render()}
+function lblSet(k,v){v=v.trim();if(v)S.cfg.labels[k]=v;else delete S.cfg.labels[k];save();render()}
+function subjSet(b,v){SUBJ[b]=v.split(',').map(x=>x.trim()).filter(Boolean);S.cfg.subj=Object.assign({},SUBJ);save();toast('Saved.')}
+function admView(){
+ const inp=(c,i,f,v)=>`<input value="${esc(v)}" onchange="ed('${c}','${i}','${f}',this.value)" aria-label="${f}">`,sel=(c,i,f,a,v)=>`<select onchange="ed('${c}','${i}','${f}',this.value)" aria-label="${f}">${opts(a,v)}</select>`,x=(c,i)=>`<button class="btn sm red" onclick="rm('${c}','${i}')">Delete</button>`,row=h=>`<div class="filters">${h}</div>`;
+ return`<h2>Developer console</h2><p class="mut">Changes save instantly and update the whole app. No code edits needed.</p>
+<details class="card" open><summary>App name, tagline &amp; fee</summary><label>App name</label><input value="${esc(S.cfg.name)}" onchange="cfgSet('name',this.value)"><label>Tagline</label><input value="${esc(S.cfg.tagline)}" onchange="cfgSet('tagline',this.value)"><label>Semester fee (₹)</label><input type="number" value="${S.cfg.fee}" onchange="cfgSet('fee',this.value)"></details>
+<details class="card"><summary>Menu names</summary>${Object.keys(DEF).map(k=>`<label>${DEF[k]}</label><input value="${esc(S.cfg.labels[k]||'')}" placeholder="${DEF[k]}" onchange="lblSet('${k}',this.value)">`).join('')}</details>
+<details class="card"><summary>Branches &amp; subjects</summary>${BR.map(b=>`<label>${b} (comma separated)</label><input value="${esc((SUBJ[b]||[]).join(', '))}" onchange="subjSet('${b}',this.value)">`).join('')}</details>
+<details class="card"><summary>Users (${S.users.length})</summary>${S.users.map(u=>row(inp('users',u.id,'name',u.name)+sel('users',u.id,'role',Object.keys(RL),u.role)+sel('users',u.id,'branch',BR,u.branch)+(u.id===me.id?'':x('users',u.id)))).join('')}</details>
+<details class="card"><summary>Sessions (${S.sessions.length})</summary>${S.sessions.map(s=>row(inp('sessions',s.id,'title',s.title)+sel('sessions',s.id,'subject',allSubs(s.branch),s.subject)+x('sessions',s.id))).join('')}</details>
+<details class="card"><summary>Notes (${S.notes.length})</summary>${S.notes.map(n=>row(inp('notes',n.id,'title',n.title)+sel('notes',n.id,'status',['approved','pending'],n.status)+x('notes',n.id))).join('')}</details>
+<details class="card"><summary>Doubts (${S.doubts.length})</summary>${S.doubts.map(d=>row(inp('doubts',d.id,'q',d.q)+x('doubts',d.id))).join('')}</details>`}
+
+const TABS=()=>isS()?['home','sessions','notes','doubts','mentors','attendance']:me.role==='dev'?['home','sessions','notes','doubts','mentors','schedule','take','analytics','settings','admin']:['home','sessions','notes','doubts','mentors','schedule','take','analytics','settings'];
+const SV={att:attView,tt:ttView,an:anView,tk:tkView,set:setView},SV2={schedule:schView,analytics:anView,settings:setView,admin:admView};
+const L=k=>S.cfg.labels[k]||DEF[k];
+const _hv=homeView;homeView=function(){let h=_hv();if(isS()&&S.tsched.length)h+=`<h3 style="margin-top:22px">Teacher office hours</h3><div class="grid">${S.tsched.map(t=>`<div class="card"><b>${esc(t.label)}</b><br><span class="mut">${esc(U(t.uid).name)} · ${esc(t.day)} ${esc(t.from)}–${esc(t.to)}</span></div>`).join('')}</div>`;return h};
+function render(){const app=document.getElementById('app');document.documentElement.dataset.theme=me&&me.theme||'';document.title=S.cfg.name;
+ if(!me){app.innerHTML=loginView();return}
+ if(!TABS().includes(tab))tab='home';
+ const body=tab==='home'?homeView():tab==='attendance'?`<div class="row" style="margin-bottom:12px">${SUBS.map(([k,l])=>`<button class="btn sm ${sub===k?'':'ghost'}" onclick="sub='${k}';render()">${l}</button>`).join('')}</div>`+SV[sub]():SV2[tab]?SV2[tab]():pageView();
+ app.innerHTML=`<header><div class="wrap"><div class="logo">${brand()}</div><nav>${TABS().map(k=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${esc(L(k))}</button>`).join('')}</nav><span class="who">${esc(me.name)} · ${RL[me.role]}</span><button class="btn sm ghost" style="color:#fff;border-color:#5a64a0" onclick="logout()">Sign out</button></div></header><main class="wrap">${body}</main>`}
+migrate();render();
+let ta={u:'u1',d:iso2(0)};
+function markAll(){S.tt.filter(e=>e.uid===ta.u&&e.date===ta.d&&!e.st).forEach(e=>e.st='p');save();toast('Marked all present.');render()}
+function addFor(){const u=U(ta.u),s=val('tk_s');if(!s)return;S.tt.push({id:'t'+Date.now(),uid:ta.u,subject:s,date:ta.d,time:val('tk_tm')||'10:00',st:''});save();render()}
+function takeView(){const stu=S.users.filter(u=>u.role==='fresher'||u.role==='mentor');if(!stu.find(u=>u.id===ta.u))ta.u=stu[0].id;
+ const es=S.tt.filter(e=>e.uid===ta.u&&e.date===ta.d).sort((a,b)=>a.time>b.time?1:-1),u=U(ta.u);
+ return`<h2>Take attendance</h2><p class="mut">Mark any student's classes. Their attendance page updates straight away.</p><div class="filters"><select onchange="ta.u=this.value;render()" aria-label="Student">${stu.map(x=>`<option value="${x.id}" ${x.id===ta.u?'selected':''}>${esc(x.name)} (${x.branch})</option>`).join('')}</select><input type="date" value="${ta.d}" onchange="ta.d=this.value||ta.d;render()" aria-label="Date"></div>
+<div class="card">${es.length?es.map(e=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><b style="flex:1">${esc(e.subject)} <span class="mut">${esc(e.time)}</span></b><button class="btn sm ${e.st==='p'?'':'ghost'}" onclick="mark('${e.id}','p')">Present</button><button class="btn sm ${e.st==='a'?'red':'ghost'}" onclick="mark('${e.id}','a')">Absent</button><button class="btn sm ghost" onclick="mark('${e.id}','c')">Cancelled</button></div>`).join('')+'<p><button class="btn sm gold" onclick="markAll()">Mark unmarked as present</button></p>':'<p class="mut">No classes for this student on this date. Add one below.</p>'}
+<div class="filters" style="margin-top:12px"><select id="tk_s" aria-label="Subject">${opts(u.subs||SUBJ[u.branch]||[])}</select><input id="tk_tm" type="time" value="10:00" aria-label="Time"><button class="btn" onclick="addFor()">Add class</button></div></div>`}
+SV2.take=takeView;
+function resetData(){if(!confirm('Reset all data for everyone?'))return;S=seed();migrate();me=null;render();toast('Data reset.')}
+window.dbReady=(async()=>{let db=null;try{db=await claude.use('db')}catch(e){}if(!db)return;
+ const ref=db.doc('app/state'),_save=save;let rev=0,seen=0,t,held=null;
+ const apply=j=>{S=JSON.parse(j);const s=save;save=_save;try{migrate()}finally{save=s}_save();if(me)me=S.users.find(u=>u.id===me.id)||null;render()};
+ save=function(){_save();clearTimeout(t);t=setTimeout(()=>{rev=Date.now();ref.set({rev,json:JSON.stringify(S)}).catch(()=>toast('Could not sync changes.'))},500)};
+ try{const sn=await ref.get();if(sn.exists){const d=sn.data();seen=d.rev;apply(d.json)}else save()}catch(e){return}
+ ref.onSnapshot(sn=>{if(!sn.exists||sn.metadata.hasPendingWrites)return;const d=sn.data();if(d.rev===rev||d.rev<=seen)return;seen=d.rev;
+  if(document.getElementById('ov')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){held=d.json;return}apply(d.json)});
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(held&&!document.getElementById('ov')){const j=held;held=null;apply(j)}},300));
+})();
+let VID=null,IDN={};
+const _lv=loginView,_rf=regForm,_admv=admView,_r0=render;
+function linked(){return VID&&S.links&&S.links[VID]?S.users.find(u=>u.id===S.links[VID]):null}
+render=function(){if(!me){const a=linked();if(a){me=a;tab='home'}}_r0()};
+loginView=function(){
+ if(typeof claude==='undefined')return _lv();
+ if(VID)return`<div class="wrap"><div class="hero"><div class="logo" style="margin-bottom:14px">${brand()}</div><h1>${esc(S.cfg.tagline)}</h1><p>You're signed in with your Claude account. Create your student or mentor profile to start. Course teachers and developers are linked by the developer — ask them to add you.</p><button class="btn gold" onclick="regForm()">Create my profile</button></div></div>`;
+ const all=S.users;S.users=all.filter(u=>u.role==='fresher'||u.role==='mentor');let h;try{h=_lv()}finally{S.users=all}
+ return h.replace('<h2 style="margin-top:22px">Try a demo account</h2>','<h2 style="margin-top:22px">Try a demo account</h2><p class="mut">Teacher and developer tools open only for accounts linked to a signed-in Claude user.</p>')};
+regForm=function(){_rf();const r=document.getElementById('rr');if(r){[...r.options].forEach(o=>{if(o.value==='faculty')o.remove()});const n=document.getElementById('rn');if(n&&IDN.name)n.value=IDN.name}};
+register=function(){const n=val('rn'),role=val('rr'),b=val('rb'),y=+val('ry');
+ if(n.length<2)return toast('Enter your full name.');if(role!=='fresher'&&role!=='mentor')return toast('Choose fresher or mentor.');
+ const u={id:'u'+Date.now(),name:n,role,branch:b,year:role==='fresher'?1:Math.max(y,2),paid:false,target:75};
+ S.users.push(u);if(VID){S.links=S.links||{};S.links[VID]=u.id}save();closeM();login(u.id);toast('Welcome to PeerLadder, '+n.split(' ')[0]+'.')};
+logout=function(){if(VID)return toast('You are signed in with your Claude account.');me=null;render()};
+async function linkUI(acc){if(!window.__u)return toast('People search is unavailable here.');
+ modal(`<h2>Who can open ${esc(U(acc).name)}?</h2><input id="lq" placeholder="Search people by name…" oninput="linkSearch('${acc}')" aria-label="Search people"><div id="lr" class="mut" style="margin-top:8px">Type at least 2 letters.</div><h3 style="margin-top:14px;font-size:16px">Linked now</h3><div id="ll"></div><p><button class="btn ghost" onclick="closeM()">Close</button></p>`);linkList(acc)}
+async function linkList(acc){const el=document.getElementById('ll');if(!el)return;const ids=Object.keys(S.links||{}).filter(k=>S.links[k]===acc);if(!ids.length){el.textContent='Nobody yet.';return}
+ let p={};try{p=await __u.profiles(ids)}catch(e){}el.innerHTML=ids.map(i=>`<div class="row" style="padding:3px 0"><span style="flex:1">${esc((p[i]||{}).name||'Someone')}</span><button class="btn sm red" onclick="unlink('${esc(i)}','${acc}')">Remove</button></div>`).join('')}
+async function linkSearch(acc){const q=val('lq'),el=document.getElementById('lr');if(!el)return;if(q.length<2){el.textContent='Type at least 2 letters.';return}
+ try{const h=await __u.search(q);el.innerHTML=h.length?h.map(x=>`<div class="row" style="padding:3px 0"><span style="flex:1">${esc(x.name)}</span><button class="btn sm" onclick="doLink('${esc(x.id)}','${acc}')">Link</button></div>`).join(''):'No matches.'}catch(e){el.textContent='Search failed. Try again.'}}
+function doLink(id,acc){S.links=S.links||{};S.links[id]=acc;save();toast('Linked.');linkList(acc)}
+function unlink(id,acc){delete S.links[id];save();toast('Removed.');linkList(acc)}
+admView=function(){return _admv()+`<details class="card"><summary>Account access</summary><p class="mut">Teacher and developer accounts open only for the people you link here. Owners and editors of this page are linked to the developer account automatically.</p>${S.users.filter(u=>u.role==='faculty'||u.role==='dev').map(u=>`<div class="row" style="padding:4px 0"><b style="flex:1">${esc(u.name)} <span class="mut">${RL[u.role]}</span></b><button class="btn sm" onclick="linkUI('${u.id}')">Manage people</button></div>`).join('')}</details>`};
+SV2.admin=admView;
+async function identify(){let u=null;try{u=await claude.use('user')}catch(e){}if(!u)return;
+ try{const v=await u.me();VID=v.id||await u.id();IDN={owner:v.isOwner||v.canEdit,name:v.name}}catch(e){}
+ window.__u=u;if(!VID){render();return}
+ S.links=S.links||{};
+ if(!S.links[VID]&&IDN.owner&&S.users.find(x=>x.id==='d1')){S.links[VID]='d1';save()}
+ me=null;render()}
+(window.dbReady||Promise.resolve()).then(identify);
+const pendM=u=>u&&u.role==='mentor'&&u.approved===false;
+const _reg=register,_sf=sessForm,_nf=noteForm,_ans=answer,_hv2=homeView,_lm=LISTS.mentors;
+const hold=()=>{if(pendM(me)){toast('Your mentor request is waiting for teacher approval.');return true}};
+register=function(){const n=S.users.length;_reg();if(S.users.length>n){const u=S.users[S.users.length-1];if(u.role==='mentor'){u.approved=false;save();render();toast('Request sent. A teacher will approve your mentor access.')}}};
+sessForm=function(){if(!hold())_sf()};noteForm=function(){if(!hold())_nf()};answer=function(id){if(!hold())_ans(id)};
+function apvM(id,ok){if(ok){S.users.find(u=>u.id===id).approved=true;toast('Mentor approved.')}else{S.users=S.users.filter(u=>u.id!==id);Object.keys(S.links||{}).forEach(k=>{if(S.links[k]===id)delete S.links[k]});toast('Request declined.')}save();render()}
+LISTS.mentors=function(){const all=S.users;S.users=all.filter(u=>!pendM(u));let h;try{h=_lm()}finally{S.users=all}
+ const p=all.filter(pendM);
+ if(isF()&&p.length)h=`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><h3>Mentor requests (${p.length})</h3>${p.map(u=>`<div class="row" style="padding:4px 0"><span style="flex:1"><b>${esc(u.name)}</b> <span class="mut">${esc(u.branch)} · Year ${u.year}</span></span><button class="btn sm" onclick="apvM('${u.id}',1)">Approve</button><button class="btn sm red" onclick="apvM('${u.id}',0)">Decline</button></div>`).join('')}</div>`+h;return h};
+homeView=function(){let h=_hv2();
+ if(pendM(me))h=`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><b>Mentor request pending</b><p class="mut" style="margin:4px 0 0">A teacher will review it soon. Until then you can browse, but not host sessions or share notes.</p></div>`+h;
+ const n=S.users.filter(pendM).length;
+ if(isF()&&n)h=`<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><b>${n} mentor request${n>1?'s':''} waiting</b> <button class="btn sm gold" onclick="go('mentors')">Review</button></div>`+h;return h};
+async function certDL(){let dl=null;try{dl=await claude.use('downloads')}catch(e){}const save=dl?(f,d)=>dl.save({filename:f,data:d}):(f,d)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'text/html'}));a.download=f;a.click();return Promise.resolve()};
+ const ss=S.sessions.filter(s=>s.mentor===me.id&&s.done),hrs=ss.reduce((a,s)=>a+s.hrs,0),rt=ss.flatMap(s=>s.ratings),subj=[...new Set(ss.map(s=>s.subject))].join(', ');
+ if(hrs<4)return toast('Mentor for at least 4 hours to earn a certificate.');
+ const dt=new Date().toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'});
+ const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mentorship Certificate</title><style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Georgia,serif;background:#fff;color:#222a5c}.c{margin:28px;border:8px double #222a5c;padding:48px 60px;text-align:center;min-height:calc(100vh - 56px);box-sizing:border-box}h1{font-size:44px;margin:10px 0}h2{font-size:34px;margin:18px 0;color:#1d7391}p{font-size:18px;line-height:1.6}.s{display:flex;justify-content:space-around;margin-top:70px}.s div{border-top:1px solid #222a5c;padding-top:6px;width:220px;font-size:14px}</style></head><body><div class="c"><p style="letter-spacing:3px">${esc(S.cfg.name)}</p><h1>Certificate of Mentorship</h1><p>This certifies that</p><h2>${esc(me.name)}</h2><p>${esc(me.branch)}, Year ${me.year}, mentored first-year students for <b>${hrs} hours</b> across ${ss.length} session${ss.length===1?'':'s'}${subj?' in '+esc(subj):''}, with an average learner rating of <b>${avg(rt)}</b> out of 5.</p><p>Issued on ${dt}</p><div class="s"><div>Course teacher</div><div>Head of Department</div></div></div></body></html>`;
+ try{await save('Mentorship-Certificate-'+me.name.replace(/[^\w]+/g,'-')+'.html',html);toast('Certificate saved. Open it and print to PDF.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not save the certificate.')}}
+</script></body></html>
